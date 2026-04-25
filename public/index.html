@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RusScript-api — Sign up / Login</title>
+  <style>
+    body { font-family: Inter, system-ui, Arial; background: linear-gradient(135deg,#667eea,#764ba2); color:#fff; display:flex; min-height:100vh; align-items:center; justify-content:center; }
+    .card{ background: rgba(255,255,255,0.06); padding:24px; border-radius:12px; width:340px; box-shadow:0 4px 30px rgba(0,0,0,0.3)}
+    input{width:100%;padding:10px;margin:8px 0;border-radius:6px;border:1px solid rgba(255,255,255,0.1);background:transparent;color:#fff}
+    button{width:100%;padding:10px;border-radius:6px;border:none;background:#00d1b2;color:#062;cursor:pointer}
+    .small{font-size:13px;opacity:0.9}
+    .key{word-break:break-all;background:rgba(0,0,0,0.12);padding:8px;border-radius:6px;margin-top:8px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>RusScript-api</h2>
+    <div id="forms">
+      <div id="signup">
+        <input id="su_email" placeholder="Email">
+        <input id="su_pass" placeholder="Password" type="password">
+        <button id="su_btn">Sign Up</button>
+      </div>
+      <hr style="border-color: rgba(255,255,255,0.08)">
+      <div id="login">
+        <input id="li_email" placeholder="Email">
+        <input id="li_pass" placeholder="Password" type="password">
+        <button id="li_btn">Login</button>
+      </div>
+    </div>
+    <div id="result" style="display:none">
+      <div class="small">Your API Key:</div>
+      <div class="key" id="api_key"></div>
+      <button id="copy_btn">Copy</button>
+    </div>
+    <div id="msg" class="small"></div>
+  </div>
+
+<script>
+const apiRoot = '../api/auth.php';
+function showMsg(text){document.getElementById('msg').innerText = text}
+
+document.getElementById('su_btn').addEventListener('click', async ()=>{
+  const email = document.getElementById('su_email').value;
+  const password = document.getElementById('su_pass').value;
+  const res = await fetch(apiRoot + '?action=signup', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});
+  const j = await res.json();
+  if (j.api_key){showKey(j.api_key);showMsg('Sign up successful')}
+  else showMsg(j.error||'Signup failed')
+});
+
+document.getElementById('li_btn').addEventListener('click', async ()=>{
+  const email = document.getElementById('li_email').value;
+  const password = document.getElementById('li_pass').value;
+  const res = await fetch(apiRoot + '?action=login', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});
+  const j = await res.json();
+  if (j.api_key){showKey(j.api_key);showMsg('Login successful')}
+  else showMsg(j.error||'Login failed')
+});
+
+function showKey(k){document.getElementById('forms').style.display='none';document.getElementById('result').style.display='block';document.getElementById('api_key').innerText=k}
+
+document.getElementById('copy_btn').addEventListener('click', ()=>{navigator.clipboard.writeText(document.getElementById('api_key').innerText);showMsg('Copied to clipboard')});
+</script>
+</body>
+</html>
